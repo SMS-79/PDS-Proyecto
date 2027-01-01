@@ -58,6 +58,18 @@ class TableroTest {
         assertEquals(propietario, tablero.getPropietario());
     }
     
+    @Test
+    void crearTableros_conMismoNombre_generaURLDistintas() {
+        Tablero tablero1 = new Tablero(
+            TableroId.random(), "Proyecto PDS", propietario
+        );
+
+        Tablero tablero2 = new Tablero(
+            TableroId.random(), "Proyecto PDS", propietario
+        );
+
+        assertFalse(tablero1.getUrl().equals(tablero2.getUrl()));
+    }
 
     @Test
     void crearLista_añadeListaAlTablero() {

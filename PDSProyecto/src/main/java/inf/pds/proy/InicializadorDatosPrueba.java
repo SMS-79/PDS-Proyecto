@@ -44,7 +44,7 @@ public class InicializadorDatosPrueba implements CommandLineRunner {
                 
                 
                 // 2. Preparamos el Tablero (Raíz del Agregado)
-                Tablero tablero = new Tablero(TableroId.random(), "pedro", admin, "jamonero");
+                Tablero tablero = new Tablero(TableroId.random(), "pedro", admin);
                 
            
                 // Inicializamos la lista de tareas dentro del agregado

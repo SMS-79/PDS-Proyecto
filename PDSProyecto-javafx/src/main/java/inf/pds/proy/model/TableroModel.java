@@ -14,6 +14,7 @@ public class TableroModel {
     @JsonAlias("id")    
     private IdentificadorModel tableroId;
     private String nombre;
+    private String url;
     private List<ListaTareaModel> listas = new ArrayList<>();
     private UsuarioModel propietario;
 
@@ -34,6 +35,14 @@ public class TableroModel {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+
+    public String getUrl(){
+        return url;
+    }
+
+    public void setUrl(String url) {
+        this.url = url;
     }
 
     public List<ListaTareaModel> getListas() {
