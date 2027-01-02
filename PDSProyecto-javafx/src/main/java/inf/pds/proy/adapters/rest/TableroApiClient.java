@@ -122,6 +122,28 @@ public class TableroApiClient {
 
     }
 
+    public TableroModel obtenerTableroById(Long tableroId) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(TABLEROS_URL + "/" + tableroId))
+                .GET()
+                .build();
+
+        HttpResponse<String> respuesta = httpClient.send(
+                request, HttpResponse.BodyHandlers.ofString());
+
+        if (respuesta.statusCode() == 404) {
+            throw new IllegalArgumentException("No se encontró el tablero.");
+        }
+
+        if (respuesta.statusCode() != 200) {
+            throw new IllegalStateException(
+                "Error al obtener el tablero: " + respuesta.statusCode()
+            );
+        }
+
+        return objectMapper.readValue(respuesta.body(), TableroModel.class);
+    }
+
     public List<TableroModel> obtenerTablerosByEmail(String email) throws IOException, InterruptedException{
         String correo = URLEncoder.encode(email, StandardCharsets.UTF_8);
         System.out.println(TABLEROS_URL + "/" + correo.strip());

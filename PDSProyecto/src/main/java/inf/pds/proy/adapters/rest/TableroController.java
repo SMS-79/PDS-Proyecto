@@ -34,15 +34,19 @@ import inf.pds.proy.domain.model.ids.UsuarioId;
 import inf.pds.proy.domain.model.ids.TableroId.IdentificadorTableroException;
 import inf.pds.proy.domain.model.ids.TarjetaId;
 import inf.pds.proy.domain.ports.input.TableroService;
+import inf.pds.proy.adapters.mappers.TableroMapper;
+import inf.pds.proy.adapters.rest.dto.TableroRespuestaDTO;
 
 @RestController
 @RequestMapping("/api/tableros")
 public class TableroController {
 
 	private final TableroService tableroService;
+	private final TableroMapper tableroMapper;
 	
-	public TableroController(TableroService tableroService) {
+	public TableroController(TableroService tableroService, TableroMapper tableroMapper) {
 		this.tableroService = tableroService;
+		this.tableroMapper = tableroMapper;
 	}
 
 	@PostMapping("/compartidos/acceso")
@@ -95,13 +99,16 @@ public class TableroController {
 	}
 	
 	@GetMapping("/{id}")
-	public ResponseEntity<Tablero> obtener(@PathVariable Long id){
+	public ResponseEntity<TableroRespuestaDTO> obtener(@PathVariable Long id){
 		try {
-			return tableroService.filtrarTableroById(TableroId.of(id)).map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+			return tableroService.filtrarTableroById(TableroId.of(id))
+					.map(tableroMapper::toRespuestaDTO)
+					.map(ResponseEntity::ok)
+					.orElse(ResponseEntity.notFound().build());
 		} catch (IdentificadorTableroException e) {
 			e.printStackTrace();
 		}
-		
+
 		return ResponseEntity.badRequest().build();
 	}
 	

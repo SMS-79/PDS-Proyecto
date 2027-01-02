@@ -13,6 +13,7 @@ import inf.pds.proy.domain.model.TarjetaTarea;
 import inf.pds.proy.domain.model.ids.ListaTareasId;
 import inf.pds.proy.domain.model.ids.ListaTareasId.IdentificadorListaException;
 import inf.pds.proy.domain.model.ids.TarjetaId;
+import inf.pds.proy.adapters.rest.dto.TableroRespuestaDTO.TarjetaRespuesta;
 
 @Component
 public class TarjetaMapper {
@@ -25,6 +26,20 @@ public class TarjetaMapper {
 		this.itemMapper = itemMapper;
 		this.userMapper = userMapper;
 		this.listaMapper = listaMapper;
+	}
+
+	public TarjetaRespuesta toRespuestaDTO(Tarjeta tarjeta) {
+		String descripcion = null;
+
+		if (tarjeta instanceof TarjetaTarea tarea) {
+			descripcion = tarea.getDescripcion();
+		}
+
+		return new TarjetaRespuesta(
+			tarjeta.getId(),
+			tarjeta.getNombre(),
+			descripcion
+		);
 	}
 
 	public TarjetaEntity toEntity(Tarjeta tarjeta) {

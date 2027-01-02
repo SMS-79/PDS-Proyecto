@@ -7,13 +7,18 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.TextField;
 import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -21,6 +26,7 @@ import java.util.List;
 import java.util.Optional;
 
 import inf.pds.proy.adapters.rest.TableroApiClient;
+import inf.pds.proy.adapters.rest.TableroApiClient.RespuestaAcceso;
 import inf.pds.proy.model.ListaTareaModel;
 import inf.pds.proy.model.TableroModel;
 import inf.pds.proy.model.TarjetaModel;
@@ -162,6 +168,52 @@ public class TableroViewController {
             contenedorListas.getChildren().add(columnaLista);
         }
     }
+
+    @FXML
+    void handleInfoTablero(){
+        if (tableroActual == null) {
+            System.out.println("No hay ningún tablero seleccionado");
+            return;
+        }
+
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.initOwner(tituloTableroLabel.getScene().getWindow());
+        dialog.setTitle("Información del tablero");
+        dialog.setHeaderText(tableroActual.getNombre());
+
+        if (emailUsuarioActual.equals(tableroActual.getPropietario().getEmail())) {
+
+            Label id = new Label("ID: " + tableroActual.getTableroId().getId());
+            Label url = new Label("URL de compartición:");
+
+            TextField enlace = new TextField(tableroActual.getUrl());
+            enlace.setEditable(false);
+
+            Button copiar = new Button("Copiar");
+
+            copiar.setOnAction(e -> {
+                enlace.selectAll();
+                enlace.copy();
+            });
+
+            HBox filaEnlace = new HBox(10, enlace, copiar);
+            HBox.setHgrow(enlace, Priority.ALWAYS);
+
+            VBox contenido = new VBox(10, id, url, filaEnlace);
+            contenido.setPrefWidth(700);
+
+            dialog.getDialogPane().setContent(contenido);
+
+        } else {
+            dialog.setContentText(
+                "Propietario: " + tableroActual.getPropietario().getNombre()
+            );
+        }
+        
+        dialog.getDialogPane().getButtonTypes().add(ButtonType.OK);
+
+        dialog.showAndWait();
+    }
     
     @FXML 
     void handleNuevoTablero() {
@@ -194,7 +246,7 @@ public class TableroViewController {
         TextInputDialog text = new TextInputDialog();
         text.setTitle("Abrir tablero compartido");
         text.setHeaderText("Acceder mediante la URL a un tablero:");
-        text.setContentText("URl del tablero:");
+        text.setContentText("URL del tablero:");
 
         Optional<String> resultado = text.showAndWait();
 
@@ -204,7 +256,21 @@ public class TableroViewController {
                 return;
             }
 
-            System.out.println("URL introducida: " + url.strip());
+        try{
+            // record de comprobación de membresía
+            RespuestaAcceso respuesta = tableroApiClient.accederTableroCompartido(url.strip(), emailUsuarioActual);
+
+            TableroModel tablero = tableroApiClient.obtenerTableroById(respuesta.tableroId());
+            mostrarTablero(tablero);
+
+            if (respuesta.yaEraMiembro()) { 
+                System.out.println("Ya eras miembro de este tablero");
+            } else {
+                System.out.println("Acceso correcto al tablero " + respuesta.tableroId());
+            }
+        } catch (Exception e) {
+            System.out.println("Error al acceder al tablero: " + e.getMessage());
+        }
         });
     }
 
