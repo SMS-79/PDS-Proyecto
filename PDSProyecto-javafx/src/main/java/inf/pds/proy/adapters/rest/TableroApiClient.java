@@ -38,6 +38,10 @@ public class TableroApiClient {
         PropietarioRequest propietario
     ) {}
 
+    record SolicitudAcceso(String url, String email) {}
+    
+    public record RespuestaAcceso(Long tableroId, boolean yaEraMiembro) {}
+
     private static final String TABLEROS_URL = "http://localhost:8080/api/tableros";
 
     private final HttpClient httpClient;
@@ -69,6 +73,26 @@ public class TableroApiClient {
         return objectMapper.readValue(response.body(), TableroModel.class);
     }
 
+    public RespuestaAcceso accederTableroCompartido(String url, String email) throws IOException, InterruptedException { 
+        SolicitudAcceso datos = new SolicitudAcceso(url, email);
+
+        HttpResponse<String> respuesta = post("/compartidos/acceso", datos);
+        
+        if (respuesta.statusCode() == 404) { 
+            throw new IllegalArgumentException(
+                "No se encontró el tablero o el usuario."
+            );
+        }
+
+        if (respuesta.statusCode() != 200) {
+            throw new IllegalStateException(
+                "No se pudo acceder al tablero: " + respuesta.statusCode()
+            );
+        }
+
+        return objectMapper.readValue(respuesta.body(), RespuestaAcceso.class);
+     }
+
     public List<TableroModel> obtenerTableros() {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(TABLEROS_URL))
@@ -96,6 +120,28 @@ public class TableroApiClient {
             throw new IllegalStateException("La llamada al backend fue interrumpida", e);
         }
 
+    }
+
+    public TableroModel obtenerTableroById(Long tableroId) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(TABLEROS_URL + "/" + tableroId))
+                .GET()
+                .build();
+
+        HttpResponse<String> respuesta = httpClient.send(
+                request, HttpResponse.BodyHandlers.ofString());
+
+        if (respuesta.statusCode() == 404) {
+            throw new IllegalArgumentException("No se encontró el tablero.");
+        }
+
+        if (respuesta.statusCode() != 200) {
+            throw new IllegalStateException(
+                "Error al obtener el tablero: " + respuesta.statusCode()
+            );
+        }
+
+        return objectMapper.readValue(respuesta.body(), TableroModel.class);
     }
 
     public List<TableroModel> obtenerTablerosByEmail(String email) throws IOException, InterruptedException{

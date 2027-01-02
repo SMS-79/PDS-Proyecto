@@ -9,6 +9,7 @@ import inf.pds.proy.domain.model.ListaTareas;
 import inf.pds.proy.domain.model.Tarjeta;
 import inf.pds.proy.domain.model.ids.ListaTareasId;
 import inf.pds.proy.domain.model.ids.ListaTareasId.IdentificadorListaException;
+import inf.pds.proy.adapters.rest.dto.TableroRespuestaDTO.ListaRespuesta;
 
 @Component
 public class ListaTareasMapper {
@@ -17,6 +18,16 @@ public class ListaTareasMapper {
 
     public ListaTareasMapper(@Lazy TarjetaMapper tarjetaMapper) {
         this.tarjetaMapper = tarjetaMapper;
+    }
+
+    public ListaRespuesta toRespuestaDTO(ListaTareas lista) {
+        return new ListaRespuesta(
+            lista.getId(),
+            lista.getTipo(),
+            lista.getTarjetas().stream()
+                .map(tarjetaMapper::toRespuestaDTO)
+                .toList()
+        );
     }
 
     public ListaTareasEntity toEntity(ListaTareas lista) {

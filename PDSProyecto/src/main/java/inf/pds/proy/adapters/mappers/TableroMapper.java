@@ -6,6 +6,7 @@ import inf.pds.proy.domain.model.Tablero;
 import inf.pds.proy.domain.model.Usuario;
 import inf.pds.proy.domain.model.ids.TableroId;
 import inf.pds.proy.domain.model.ids.TableroId.IdentificadorTableroException;
+import inf.pds.proy.adapters.rest.dto.TableroRespuestaDTO;
 
 @Component
 public class TableroMapper {
@@ -18,6 +19,18 @@ public class TableroMapper {
 		this.userMapper = userMapper;
 		this.listaMapper = listaMapper;
 		this.historialMapper = historialMapper;
+	}
+
+	public TableroRespuestaDTO toRespuestaDTO(Tablero tablero) {
+		return new TableroRespuestaDTO(
+			tablero.getId(),
+			tablero.getNombre(),
+			tablero.getUrl(),
+			userMapper.toRespuestaDTO(tablero.getPropietario()),
+			tablero.getListas().stream()
+				.map(listaMapper::toRespuestaDTO)
+				.toList()
+		);
 	}
 	
 	public TableroEntity toEntity(Tablero table) {

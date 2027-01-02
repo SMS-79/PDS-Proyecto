@@ -7,8 +7,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.scheduling.annotation.Scheduled;
-
 import inf.pds.proy.domain.model.HistorialOps.TipoOperacion;
 import inf.pds.proy.domain.model.exceptions.ListaNoExistenteException;
 import inf.pds.proy.domain.model.exceptions.TarjetaNoExistenteException;
@@ -40,12 +38,13 @@ public class Tablero {
 		this.propietario = propietario;
 		this.url = url;
 		this.bloqueado = false;
-		
-		
 	}
 	
 	public Tablero(TableroId id, String nombre, Usuario propietario) {
-		this(id, nombre, propietario, UUID.randomUUID().toString());
+		this(id, nombre, propietario,
+			"https://pds-trello/compartidos/" +
+			nombre.strip().toLowerCase().replace(" ", "-") +
+			"/" + UUID.randomUUID().toString());
 	}
 
 	public TableroId getId() {
@@ -143,7 +142,21 @@ public class Tablero {
 	}
 	
 	public void addMiembro(Usuario u) {
-		this.miembros.add(u); 
+		if(propietario.getEmail().equals(u.getEmail())) {
+			return;
+		}
+		if(esMiembro(u.getEmail())) { 
+			return;
+		}
+
+		this.miembros.add(u);
+	}
+
+	public boolean esMiembro(String email) {
+		return miembros.stream()
+				.filter(miembros -> miembros.getEmail().equals(email.strip()))
+				.findFirst()
+				.isPresent();
 	}
 	
 	public void registrarOp(TipoOperacion tOp, String descripcion, Usuario user) {
@@ -236,7 +249,6 @@ public class Tablero {
 		setBloqueado(false);
 	}
 	
-	@Scheduled(fixedRate = 60000)
 	public void desbloquearTiempo() {
 		if(this.getBloqueoFin().isBefore(LocalDateTime.now())) {
 			desbloquear();
